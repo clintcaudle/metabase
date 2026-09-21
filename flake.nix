@@ -20,7 +20,9 @@
         bun        # Upstream switched to bun (bun.lock); pre-commit hook runs "bun run precommit"
 
         # Java and Clojure
-        jdk11
+        # Upstream's post-2026 backend needs a modern JDK (mise pins Temurin 25;
+        # jdk21 is the newest LTS in nixos-25.05 and satisfies the minimum).
+        jdk21
         clojure
 
         # Database
