@@ -46,6 +46,7 @@ type MapSettings = Pick<
   | "map.show_network_range"
   | "map.plot_range_for_depth"
   | "map.show_layer_control"
+  | "map.zoom_to_selection"
 >;
 
 export interface LeafletMapProps<TPoint extends AnyLeafletMapPoint = Point> {

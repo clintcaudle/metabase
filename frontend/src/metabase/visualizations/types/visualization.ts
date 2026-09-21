@@ -552,6 +552,7 @@ export type VisualizationSettingsDefinitions = {
   "map.show_network_range"?: SeriesSettingDefinition<Value, Props>;
   "map.plot_range_for_depth"?: SeriesSettingDefinition<Value, Props>;
   "map.show_layer_control"?: SeriesSettingDefinition<Value, Props>;
+  "map.zoom_to_selection"?: SeriesSettingDefinition<Value, Props>;
   markdown_template?: DatasetColumnSettingDefinition<Value, Props>;
   number_separators?: DatasetColumnSettingDefinition<Value, Props>;
   number_style?: DatasetColumnSettingDefinition<Value, Props>;

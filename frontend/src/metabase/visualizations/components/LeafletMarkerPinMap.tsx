@@ -15,13 +15,14 @@ import type { ClickObject } from "metabase-lib";
 import { isPK } from "metabase-lib/v1/types/utils/isa";
 import type { RowValue } from "metabase-types/api";
 
-import { markerIcons } from "./CarinaIcons";
+import { markerIcons, selectedMarkerIcon } from "./CarinaIcons";
 import {
   ICON_COLUMN_NAME,
   ICON_INDICES,
   buildGroupedOverlays,
   hasIconColumn,
 } from "./CarinaLayerConfig";
+import { findSelectedColumnIndex, isSelectedValue } from "./CarinaSelection";
 import {
   LeafletMap,
   type LeafletMapPoint,
@@ -38,6 +39,10 @@ type IndexedPoint = LeafletMapPoint<[number]>;
 
 const DEPTH_COLUMN_NAME = "Map Plotting__depth";
 const RANGE_COLUMN_NAME = "Map Plotting__range";
+
+const SELECTION_MAX_ZOOM = 17;
+const SELECTION_BOUNDS_PADDING = 0.3;
+const SELECTION_Z_INDEX_OFFSET = 1000;
 
 const GEOMETRY_STYLE: L.PathOptions = {
   color: color("brand"),
@@ -56,9 +61,11 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
   pinMarkerIcon: L.Icon | null = null;
   rangeCircleLayer: L.LayerGroup | null = null;
   geometryLayer: L.LayerGroup | null = null;
+  selectionLayer: L.LayerGroup | null = null;
   clusterLayers: Record<number, L.MarkerClusterGroup> | null = null;
   layerControl: L.Control.GroupedLayers | null = null;
   useLayerControl: boolean | null = null;
+  lastSelectionSignature: string | null = null;
 
   componentDidMount() {
     super.componentDidMount();
@@ -69,6 +76,7 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
 
     this.rangeCircleLayer = L.layerGroup([]).addTo(this.map);
     this.geometryLayer = L.layerGroup([]).addTo(this.map);
+    this.selectionLayer = L.layerGroup([]).addTo(this.map);
     this.pinMarkerIcon = L.icon({
       iconUrl: getSubpathSafeUrl("app/assets/img/pin.png"),
       iconSize: [28, 32],
@@ -93,6 +101,7 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
         this._createMarkers(this.props.points);
       }
       this._updateGeometryAndRangeLayers();
+      this._updateSelectionLayer();
     } catch (err) {
       console.error(err);
       this.props.onRenderError(
@@ -205,9 +214,19 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
     if (iconColumnIndex < 0) {
       return;
     }
+    const selectedColumnIndex = findSelectedColumnIndex(cols);
 
     const rowCount = Math.min(points.length, rows.length);
     for (let i = 0; i < rowCount; i++) {
+      // selected rows render on the always-visible selection layer instead,
+      // so they can't disappear into a cluster bubble
+      if (
+        selectedColumnIndex >= 0 &&
+        isSelectedValue(rows[i][selectedColumnIndex])
+      ) {
+        continue;
+      }
+
       const iconValue = rows[i][iconColumnIndex];
       const cluster =
         typeof iconValue === "number" ? clusterLayers[iconValue] : undefined;
@@ -294,6 +313,77 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
         }
       }
     }
+  }
+
+  private _updateSelectionLayer() {
+    const {
+      points,
+      series: [
+        {
+          data: { cols, rows },
+        },
+      ],
+    } = this.props;
+    const { selectionLayer } = this;
+    if (!selectionLayer) {
+      return;
+    }
+
+    selectionLayer.clearLayers();
+
+    const selectedColumnIndex = findSelectedColumnIndex(cols);
+    if (!points || selectedColumnIndex < 0) {
+      this.lastSelectionSignature = null;
+      return;
+    }
+
+    const iconColumnIndex = cols.findIndex(
+      (col) => col.name === ICON_COLUMN_NAME,
+    );
+
+    const selectedLatLngs: L.LatLngTuple[] = [];
+    const rowCount = Math.min(points.length, rows.length);
+    for (let i = 0; i < rowCount; i++) {
+      if (!isSelectedValue(rows[i][selectedColumnIndex])) {
+        continue;
+      }
+
+      const iconValue =
+        iconColumnIndex >= 0 ? rows[i][iconColumnIndex] : undefined;
+      const marker = this._createMarker(i);
+      marker.setLatLng([points[i][0], points[i][1]]);
+      marker.setIcon(
+        selectedMarkerIcon(
+          typeof iconValue === "number" ? iconValue : undefined,
+        ),
+      );
+      marker.setZIndexOffset(SELECTION_Z_INDEX_OFFSET);
+      selectionLayer.addLayer(marker);
+      selectedLatLngs.push([points[i][0], points[i][1]]);
+    }
+
+    this._maybeZoomToSelection(selectedLatLngs);
+  }
+
+  private _maybeZoomToSelection(selectedLatLngs: L.LatLngTuple[]) {
+    const { settings } = this.props;
+    const signature = selectedLatLngs
+      .map(([lat, lng]) => `${lat},${lng}`)
+      .join(";");
+    if (signature === this.lastSelectionSignature) {
+      return;
+    }
+    this.lastSelectionSignature = signature;
+
+    const zoomToSelection = settings["map.zoom_to_selection"] ?? true;
+    if (!this.map || !zoomToSelection || selectedLatLngs.length === 0) {
+      return;
+    }
+
+    this.map.fitBounds(
+      L.latLngBounds(selectedLatLngs).pad(SELECTION_BOUNDS_PADDING),
+      { maxZoom: SELECTION_MAX_ZOOM },
+    );
   }
 
   _createMarkers = (points?: IndexedPoint[] | null) => {
@@ -429,9 +519,6 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
 
     marker.on("click", () => {
       const { onVisualizationClick, settings } = this.props;
-      if (!onVisualizationClick) {
-        return;
-      }
       const {
         series: [
           {
@@ -439,6 +526,10 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
           },
         ],
       } = this.props;
+
+      if (!onVisualizationClick) {
+        return;
+      }
       // if there is a primary key then associate a pin with it
       const pkIndex = _.findIndex(cols, isPK);
       const hasPk = pkIndex >= 0;

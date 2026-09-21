@@ -7,6 +7,7 @@ import { Flex } from "metabase/ui";
 import { getAccentColors, getPreferredColor } from "metabase/ui/colors/groups";
 import MetabaseSettings from "metabase/utils/settings";
 import { hasIconColumn } from "metabase/visualizations/components/CarinaLayerConfig";
+import { hasSelectedColumn } from "metabase/visualizations/components/CarinaSelection";
 import MapSkeleton from "metabase/visualizations/components/skeletons/MapSkeleton/MapSkeleton";
 import {
   getDefaultMapDimension,
@@ -257,6 +258,17 @@ const MAP_VIZ_DEFINITION: VisualizationDefinition = {
       getHidden: (series, vizSettings) =>
         !isPinMapType(vizSettings["map.type"]) ||
         !hasIconColumn(series[0]?.data?.cols ?? []),
+    },
+    "map.zoom_to_selection": {
+      get title() {
+        return t`Zoom to selected rows`;
+      },
+      widget: "toggle",
+      inline: true,
+      getDefault: () => true,
+      getHidden: (series, vizSettings) =>
+        !isMarkerPinMapSettings(vizSettings) ||
+        !hasSelectedColumn(series[0]?.data?.cols ?? []),
     },
     "map.region": {
       get title() {

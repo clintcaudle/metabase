@@ -95,3 +95,25 @@
   border-color: #94a3b8;
   color: #1e293b;
 }
+
+/* Highlight ring for markers flagged by the Map Plotting__selected column */
+.carina-selected-marker {
+  background: none;
+  border: none;
+}
+
+.carina-selected-marker img {
+  width: 100%;
+  height: 100%;
+}
+
+.carina-selected-marker::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--mb-color-brand);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--mb-color-bg-white),
+    0 0 8px var(--mb-color-brand);
+}

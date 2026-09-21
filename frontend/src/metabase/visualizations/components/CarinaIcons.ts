@@ -1,5 +1,23 @@
 import L from "leaflet";
 
+const DEFAULT_PIN_ICON_URL = "app/assets/img/pin.png";
+
+// Selected rows keep their per-type glyph but get a highlight ring, drawn by
+// the .carina-selected-marker CSS, so no separate "selected" image assets are
+// needed.
+export function selectedMarkerIcon(iconIndex?: number): L.DivIcon {
+  const iconUrl =
+    (iconIndex != null ? markerIcons[iconIndex]?.options.iconUrl : undefined) ??
+    DEFAULT_PIN_ICON_URL;
+  return L.divIcon({
+    className: "carina-selected-marker",
+    html: `<img src="${iconUrl}" alt="" />`,
+    iconSize: [28, 32],
+    iconAnchor: [15, 24],
+    popupAnchor: [0, -13],
+  });
+}
+
 export const markerIcons: Record<number, L.Icon> = {
   0: L.icon({
     //"lora"
