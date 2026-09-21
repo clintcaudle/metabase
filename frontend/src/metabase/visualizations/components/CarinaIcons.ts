@@ -102,7 +102,8 @@ export const markerIcons: Record<number, L.Icon> = {
     popupAnchor: [0, -13],
   }),
   15: L.icon({
-    iconUrl: "app/assets/img/carina/triple-phase-recloser.png",
+    // "three-phasere-closer" is the asset's historical (typo'd) filename
+    iconUrl: "app/assets/img/carina/three-phasere-closer.png",
     iconSize: [28, 32],
     iconAnchor: [15, 24],
     popupAnchor: [0, -13],
@@ -120,7 +121,7 @@ export const markerIcons: Record<number, L.Icon> = {
     popupAnchor: [0, -13],
   }),
   18: L.icon({
-    iconUrl: "app/assets/img/carina/light.png",
+    iconUrl: "app/assets/img/carina/street-light.png",
     iconSize: [28, 32],
     iconAnchor: [15, 24],
     popupAnchor: [0, -13],
@@ -156,7 +157,7 @@ export const markerIcons: Record<number, L.Icon> = {
     popupAnchor: [0, -13],
   }),
   24: L.icon({
-    iconUrl: "app/assets/img/carina/pole.png",
+    iconUrl: "app/assets/img/carina/unspecified-pole.png",
     iconSize: [28, 32],
     iconAnchor: [15, 24],
     popupAnchor: [0, -13],
