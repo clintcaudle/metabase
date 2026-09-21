@@ -47,6 +47,8 @@ type MapSettings = Pick<
   | "map.plot_range_for_depth"
   | "map.show_layer_control"
   | "map.zoom_to_selection"
+  | "map.poll_url"
+  | "map.poll_minutes"
 >;
 
 export interface LeafletMapProps<TPoint extends AnyLeafletMapPoint = Point> {

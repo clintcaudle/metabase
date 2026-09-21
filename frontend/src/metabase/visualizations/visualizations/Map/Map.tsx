@@ -7,6 +7,7 @@ import { Flex } from "metabase/ui";
 import { getAccentColors, getPreferredColor } from "metabase/ui/colors/groups";
 import MetabaseSettings from "metabase/utils/settings";
 import { hasIconColumn } from "metabase/visualizations/components/CarinaLayerConfig";
+import { DEFAULT_POLL_MINUTES } from "metabase/visualizations/components/CarinaPoll";
 import { hasSelectedColumn } from "metabase/visualizations/components/CarinaSelection";
 import MapSkeleton from "metabase/visualizations/components/skeletons/MapSkeleton/MapSkeleton";
 import {
@@ -269,6 +270,23 @@ const MAP_VIZ_DEFINITION: VisualizationDefinition = {
       getHidden: (series, vizSettings) =>
         !isMarkerPinMapSettings(vizSettings) ||
         !hasSelectedColumn(series[0]?.data?.cols ?? []),
+    },
+    "map.poll_url": {
+      get title() {
+        return t`Real-time poll API URL`;
+      },
+      widget: "input",
+      getHidden: (_series, vizSettings) => !isMarkerPinMapSettings(vizSettings),
+    },
+    "map.poll_minutes": {
+      get title() {
+        return t`Poll duration (minutes)`;
+      },
+      widget: "number",
+      getDefault: () => DEFAULT_POLL_MINUTES,
+      getHidden: (_series, vizSettings) =>
+        !isMarkerPinMapSettings(vizSettings) || !vizSettings["map.poll_url"],
+      readDependencies: ["map.poll_url"],
     },
     "map.region": {
       get title() {

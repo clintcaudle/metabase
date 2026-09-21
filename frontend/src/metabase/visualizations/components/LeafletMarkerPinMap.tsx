@@ -22,6 +22,7 @@ import {
   buildGroupedOverlays,
   hasIconColumn,
 } from "./CarinaLayerConfig";
+import { buildPollRequest, createPollPopupContent } from "./CarinaPoll";
 import { findSelectedColumnIndex, isSelectedValue } from "./CarinaSelection";
 import {
   LeafletMap,
@@ -526,6 +527,15 @@ export class LeafletMarkerPinMap extends LeafletMap<LeafletMarkerPinMapProps> {
           },
         ],
       } = this.props;
+
+      // when a poll endpoint is configured, clicking a marker opens the
+      // poll popup instead of the drill-through menu
+      const pollRequest = buildPollRequest(cols, rows[rowIndex], settings);
+      if (pollRequest) {
+        marker.unbindPopup();
+        marker.bindPopup(createPollPopupContent(pollRequest)).openPopup();
+        return;
+      }
 
       if (!onVisualizationClick) {
         return;

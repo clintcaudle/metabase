@@ -553,6 +553,8 @@ export type VisualizationSettingsDefinitions = {
   "map.plot_range_for_depth"?: SeriesSettingDefinition<Value, Props>;
   "map.show_layer_control"?: SeriesSettingDefinition<Value, Props>;
   "map.zoom_to_selection"?: SeriesSettingDefinition<Value, Props>;
+  "map.poll_url"?: SeriesSettingDefinition<Value, Props>;
+  "map.poll_minutes"?: SeriesSettingDefinition<Value, Props>;
   markdown_template?: DatasetColumnSettingDefinition<Value, Props>;
   number_separators?: DatasetColumnSettingDefinition<Value, Props>;
   number_style?: DatasetColumnSettingDefinition<Value, Props>;

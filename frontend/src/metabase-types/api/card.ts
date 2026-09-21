@@ -540,6 +540,8 @@ export type VisualizationSettings = {
   "map.plot_range_for_depth"?: number;
   "map.show_layer_control"?: boolean;
   "map.zoom_to_selection"?: boolean;
+  "map.poll_url"?: string;
+  "map.poll_minutes"?: number;
 
   /** Columns selected for custom list view. */
   "list.columns"?: ListViewColumns;
