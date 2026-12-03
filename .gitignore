@@ -209,3 +209,8 @@ __pycache__/
 # dependency-cruiser output
 dependency-graph.json
 .playwright-cli/
+
+# Carina local state: dev instance, app-database backups, dev postgres
+.igis-dev/
+.appdb-backup/
+.dev_postgres/
