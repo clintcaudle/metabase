@@ -31,6 +31,7 @@
         # Build tools and utilities
         git-credential-manager
         python3  # Required for native module compilation
+        uv       # Build step installs resources/python-sources with "uv pip install"
         gcc      # C compiler for native modules
         gnumake  # Make for building native dependencies
         pkg-config  # For finding libraries during compilation
